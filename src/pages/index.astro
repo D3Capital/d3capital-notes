@@ -1,11 +1,244 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import { getCollection } from "astro:content";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const notes = await getCollection("notes", ({ data }) => !data.draft);
+notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const totalPosts = notes.length;
+const lastUpdated = totalPosts
+  ? notes[0].data.date.toISOString().slice(0, 10)
+  : "—";
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>D3Capital</title>
+    <meta name="description" content="D3Capital · Personal research notes" />
+  </head>
+
+  <body>
+    <!-- 顶部导航：无 D3Capital 文本、无 Notes -->
+    <header class="nav">
+      <div class="nav-inner">
+        <div></div>
+        <nav class="nav-links">
+          <a href="/about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="kicker">PERSONAL RESEARCH NOTES</div>
+        <h1>Capital Notes</h1>
+        <p class="subtitle">
+          这里是个人研究与思考的沉淀空间。重点不是频率，而是把观点、证据与推理过程固化为可复用资产。
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-k">Posts</div>
+            <div class="stat-v">{totalPosts}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k">Last update</div>
+            <div class="stat-v mono">{lastUpdated}</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 文章列表 -->
+      <section class="grid">
+        {notes.map((n) => (
+          <a class="card" href={`/notes/${n.slug}`}>
+            <div class="card-top">
+              <div class="title">{n.data.title}</div>
+              <div class="date mono">
+                {n.data.date.toISOString().slice(0, 10)}
+              </div>
+            </div>
+            {n.data.summary && (
+              <div class="summary">{n.data.summary}</div>
+            )}
+          </a>
+        ))}
+      </section>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <div>© {new Date().getFullYear()} D3Capital</div>
+          <div class="mono">Astro</div>
+        </div>
+      </footer>
+    </main>
+
+    <style>
+      :global(body) {
+        margin: 0;
+        color: rgba(255,255,255,.9);
+        background:
+          radial-gradient(1200px 700px at 12% 10%, rgba(99,102,241,.18), transparent 60%),
+          radial-gradient(900px 600px at 88% 18%, rgba(34,211,238,.12), transparent 58%),
+          radial-gradient(800px 700px at 50% 95%, rgba(168,85,247,.10), transparent 62%),
+          #070b12;
+        font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      /* Nav */
+      .nav {
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(10px);
+        background: rgba(7,11,18,.55);
+        border-bottom: 1px solid rgba(255,255,255,.08);
+      }
+      .nav-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .nav-links a {
+        color: rgba(255,255,255,.75);
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 10px;
+      }
+      .nav-links a:hover {
+        background: rgba(255,255,255,.06);
+        color: rgba(255,255,255,.95);
+      }
+
+      /* Layout */
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 18px 80px;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 56px 48px;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,.1);
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01));
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          repeating-linear-gradient(
+            135deg,
+            rgba(255,255,255,.04),
+            rgba(255,255,255,.04) 1px,
+            transparent 1px,
+            transparent 24px
+          );
+        opacity: .25;
+        pointer-events: none;
+      }
+
+      .kicker {
+        font-size: 12px;
+        letter-spacing: .14em;
+        opacity: .7;
+        margin-bottom: 18px;
+      }
+      h1 {
+        margin: 0 0 14px;
+        font-size: 52px;
+        font-weight: 700;
+      }
+      .subtitle {
+        max-width: 64ch;
+        line-height: 1.8;
+        opacity: .82;
+      }
+
+      .stats {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .stat {
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.1);
+        background: rgba(255,255,255,.03);
+      }
+      .stat-k {
+        font-size: 12px;
+        opacity: .65;
+      }
+      .stat-v {
+        margin-top: 6px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      /* Cards */
+      .grid {
+        margin-top: 32px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .card {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,.1);
+        background: rgba(255,255,255,.03);
+        text-decoration: none;
+        color: inherit;
+        transition: transform .15s ease, background .15s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        background: rgba(255,255,255,.06);
+      }
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .title {
+        font-weight: 600;
+      }
+      .date {
+        font-size: 12px;
+        opacity: .7;
+      }
+      .summary {
+        margin-top: 10px;
+        opacity: .8;
+        line-height: 1.7;
+      }
+
+      /* Footer */
+      .footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(255,255,255,.08);
+      }
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        opacity: .6;
+      }
+    </style>
+  </body>
+</html>

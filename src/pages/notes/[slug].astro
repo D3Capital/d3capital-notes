@@ -1,0 +1,385 @@
+---
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes", ({ data }) => !data.draft);
+  return notes.map((n) => ({
+    params: { slug: n.slug },
+    props: { note: n },
+  }));
+}
+
+const { note } = Astro.props;
+
+// 用于 prev/next（按日期倒序）
+const allNotes = await getCollection("notes", ({ data }) => !data.draft);
+allNotes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const idx = allNotes.findIndex((n) => n.slug === note.slug);
+const prev = idx > 0 ? allNotes[idx - 1] : null; // 更新的上一篇
+const next = idx >= 0 && idx < allNotes.length - 1 ? allNotes[idx + 1] : null;
+
+const title = note.data.title;
+const date = note.data.date.toISOString().slice(0, 10);
+const tags = note.data.tags ?? [];
+const summary = note.data.summary ?? "";
+
+const { Content } = await note.render();
+---
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — D3Capital</title>
+    <meta name="description" content={summary || `${title} | D3Capital Notes`} />
+  </head>
+
+  <body>
+    <!-- Navigation -->
+    <header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">D3Capital</a>
+  </div>
+</header>
+
+    <main class="container">
+      <!-- Header -->
+      <section class="paper">
+        <div class="meta-top">
+          <a class="back" href="/">← Back</a>
+          <div class="meta-right">
+            <span class="date mono">{date}</span>
+          </div>
+        </div>
+
+        <h1 class="title">{title}</h1>
+
+        {summary && <p class="summary">{summary}</p>}
+
+        {tags.length > 0 && (
+          <div class="tags">
+            {tags.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </div>
+        )}
+
+        <div class="divider"></div>
+
+        <!-- Content -->
+        <article class="prose">
+          <Content />
+        </article>
+
+        <div class="divider"></div>
+
+        <!-- Pager -->
+        <section class="pager">
+          <div class="pager-col">
+            {prev ? (
+              <a class="pager-card" href={`/notes/${prev.slug}`}>
+                <div class="pager-k">Previous</div>
+                <div class="pager-t">{prev.data.title}</div>
+                <div class="pager-d mono">
+                  {prev.data.date.toISOString().slice(0, 10)}
+                </div>
+              </a>
+            ) : (
+              <div class="pager-empty">No previous post</div>
+            )}
+          </div>
+
+          <div class="pager-col">
+            {next ? (
+              <a class="pager-card" href={`/notes/${next.slug}`}>
+                <div class="pager-k">Next</div>
+                <div class="pager-t">{next.data.title}</div>
+                <div class="pager-d mono">
+                  {next.data.date.toISOString().slice(0, 10)}
+                </div>
+              </a>
+            ) : (
+              <div class="pager-empty">No next post</div>
+            )}
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        © {new Date().getFullYear()} D3Capital · Built with Astro
+      </footer>
+    </main>
+
+    <style>
+      :global(body) {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.88);
+        background:
+          radial-gradient(1200px 700px at 15% 10%, rgba(99,102,241,.20), transparent 60%),
+          radial-gradient(900px 650px at 85% 20%, rgba(34,211,238,.14), transparent 58%),
+          radial-gradient(900px 700px at 55% 95%, rgba(168,85,247,.14), transparent 62%),
+          #070b12;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+      }
+
+      /* Nav */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(7, 11, 18, 0.55);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,.08);
+      }
+      .nav-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: inherit;
+        font-weight: 650;
+        letter-spacing: .02em;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.85);
+        box-shadow: 0 0 18px rgba(34,211,238,.35);
+      }
+      .nav-links {
+        display: flex;
+        gap: 14px;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: rgba(255,255,255,.78);
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+      }
+      .nav-links a:hover {
+        border-color: rgba(255,255,255,.12);
+        background: rgba(255,255,255,.03);
+      }
+
+      /* Layout */
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 18px 70px;
+      }
+
+      .paper {
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 18px;
+        background: rgba(255,255,255,.03);
+        padding: 26px 22px;
+      }
+
+      .meta-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .back {
+        text-decoration: none;
+        color: rgba(255,255,255,.78);
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(255,255,255,.03);
+        padding: 8px 12px;
+        border-radius: 999px;
+      }
+      .back:hover {
+        border-color: rgba(34,211,238,.25);
+        box-shadow: 0 0 20px rgba(34,211,238,.10);
+      }
+
+      .date {
+        opacity: .75;
+        font-size: 12px;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+      }
+
+      .title {
+        margin: 16px 0 10px;
+        font-size: 42px;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        font-weight: 720;
+      }
+
+      .summary {
+        margin: 0;
+        opacity: .80;
+        line-height: 1.75;
+        max-width: 80ch;
+      }
+
+      .tags {
+        margin-top: 14px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tag {
+        font-size: 12px;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.03);
+        padding: 6px 10px;
+        border-radius: 999px;
+        opacity: .88;
+      }
+
+      .divider {
+        margin: 18px 0;
+        height: 1px;
+        background: rgba(255,255,255,.08);
+      }
+
+      /* Prose (关键：统一文章页排版) */
+      .prose :global(p) {
+        margin: 12px 0;
+        line-height: 1.9;
+        opacity: .90;
+        max-width: 82ch;
+      }
+
+      .prose :global(h2) {
+        margin-top: 26px;
+        margin-bottom: 10px;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .prose :global(h3) {
+        margin-top: 22px;
+        margin-bottom: 8px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .prose :global(a) {
+        color: rgba(34,211,238,.92);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(34,211,238,.25);
+      }
+      .prose :global(a:hover) {
+        border-bottom-color: rgba(34,211,238,.55);
+      }
+
+      .prose :global(ul),
+      .prose :global(ol) {
+        margin: 12px 0 12px 18px;
+        line-height: 1.85;
+        max-width: 82ch;
+      }
+
+      .prose :global(blockquote) {
+        margin: 14px 0;
+        padding: 12px 14px;
+        border-left: 3px solid rgba(34,211,238,.35);
+        background: rgba(255,255,255,.03);
+        border-radius: 12px;
+        opacity: .90;
+      }
+
+      .prose :global(code) {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+        font-size: 0.95em;
+        padding: 2px 6px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(7,11,18,.35);
+      }
+
+      .prose :global(pre) {
+        overflow: auto;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(7,11,18,.45);
+      }
+      .prose :global(pre code) {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+
+      /* Pager */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 980px) {
+        .pager { grid-template-columns: 1fr; }
+        .title { font-size: 34px; }
+      }
+
+      .pager-card {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.03);
+        border-radius: 16px;
+        padding: 14px;
+        transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      }
+      .pager-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255,255,255,.18);
+        background: rgba(255,255,255,.05);
+      }
+      .pager-k {
+        font-size: 12px;
+        opacity: .65;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+      .pager-t {
+        margin-top: 8px;
+        font-weight: 680;
+        line-height: 1.35;
+      }
+      .pager-d {
+        margin-top: 8px;
+        font-size: 12px;
+        opacity: .65;
+      }
+      .pager-empty {
+        border: 1px dashed rgba(255,255,255,.12);
+        background: rgba(255,255,255,.02);
+        border-radius: 16px;
+        padding: 14px;
+        opacity: .60;
+      }
+
+      .footer {
+        margin-top: 18px;
+        text-align: center;
+        opacity: .65;
+      }
+    </style>
+  </body>
+</html>

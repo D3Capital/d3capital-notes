@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== 基础变量 ===== */
+:root {
+  --bg: #0b0f14;
+  --panel: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.08);
+  --text-main: #e5e7eb;
+  --text-muted: #9ca3af;
+  --accent: #7dd3fc; /* 冷科技蓝 */
+}
+
+/* ===== 全局背景 ===== */
+html, body {
+  background: radial-gradient(
+    1200px 800px at 20% 10%,
+    rgba(125, 211, 252, 0.08),
+    transparent 40%
+  ),
+  radial-gradient(
+    800px 600px at 80% 20%,
+    rgba(167, 139, 250, 0.06),
+    transparent 40%
+  ),
+  var(--bg);
+  color: var(--text-main);
+  font-family: ui-sans-serif, system-ui, -apple-system;
+}
+
+/* ===== 页面容器 ===== */
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+/* ===== 卡片 / 面板 ===== */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.75rem;
+  backdrop-filter: blur(14px);
+}
+
+/* ===== 标题 ===== */
+h1 {
+  font-size: 2.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin-top: 2.5rem;
+}
+
+/* ===== 正文排版 ===== */
+.prose {
+  color: var(--text-main);
+}
+
+.prose p {
+  line-height: 1.75;
+  margin: 1.2em 0;
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.prose a:hover {
+  border-color: var(--accent);
+}
+
+/* ===== 文章列表 ===== */
+.post-item {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-item:last-child {
+  border-bottom: none;
+}
+
+.post-title {
+  font-size: 1.05rem;
+}
+
+.post-date {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ===== 微交互 ===== */
+a, button {
+  transition: all 0.15s ease;
+}
