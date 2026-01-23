@@ -1,14 +1,12 @@
 import { defineCollection, z } from "astro:content";
 
-const notes = defineCollection({
+const research = defineCollection({
   type: "content",
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string().optional(),
-    draft: z.boolean().default(false),
-    tags: z.array(z.string()).default([]),
   }),
 });
 
-export const collections = { notes };
+export const collections = { research };

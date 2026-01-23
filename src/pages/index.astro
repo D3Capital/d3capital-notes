@@ -1,34 +1,35 @@
 ---
-const title = "D3Capital";
-const tagline = "Independent Research on Risk, Capital, and Market Structure";
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={tagline} />
-    <link rel="canonical" href="https://d3capital.org/" />
-  </head>
+<BaseLayout title="D3Capital">
+  <section>
+    <h1 style="font-size:clamp(48px,6vw,96px);margin:0;">
+      D3Capital
+    </h1>
 
-  <body>
-    <main style="
-      max-width: 960px;
-      margin: 120px auto;
-      padding: 0 24px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont;
-    ">
-      <h1 style="font-size: 32px; font-weight: 600;">
-        {tagline}
-      </h1>
+    <p style="margin-top:24px;font-size:18px;color:var(--text-sub);max-width:560px;">
+      Independent research on risk, capital, and market structure.
+    </p>
 
-      <div style="margin-top: 32px;">
-        <a href="/notes" style="text-decoration: none; font-size: 16px;">
-          → Research
-        </a>
-      </div>
-    </main>
-  </body>
-</html>
+    <a
+  href="/research/"
+  style="
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:40px;
+    padding:14px 28px;
+    background:#ffffff;
+    color:#000000;
+    font-weight:600;
+    border-radius:12px;
+    font-size:15px;
+    letter-spacing:0.2px;
+  "
+>
+  Research
+  <span style="font-size:18px;">→</span>
+</a>
+  </section>
+</BaseLayout>

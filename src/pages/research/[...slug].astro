@@ -1,0 +1,91 @@
+---
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("research");
+  return posts.map((p) => ({
+    params: { slug: p.slug },
+    props: { post: p },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{post.data.title} — D3Capital</title>
+  </head>
+
+  <body>
+    <main class="wrap">
+      <a class="back" href="/research/">← Back</a>
+
+      <article class="article">
+        <h1>{post.data.title}</h1>
+        <p class="meta">
+          <time datetime={post.data.date.toISOString()}>
+            {post.data.date.toISOString().slice(0, 10)}
+          </time>
+          {post.data.summary ? <span class="dot">·</span> : null}
+          {post.data.summary ? <span class="summary">{post.data.summary}</span> : null}
+        </p>
+
+        <div class="content">
+          <Content />
+        </div>
+      </article>
+    </main>
+
+    <style>
+      :global(html, body) { height: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        color: rgba(255,255,255,0.92);
+        background:
+          radial-gradient(900px 600px at 15% 20%, rgba(70,90,255,0.35), transparent 60%),
+          radial-gradient(800px 600px at 70% 80%, rgba(160,70,255,0.18), transparent 60%),
+          #07080d;
+      }
+      .wrap {
+        max-width: 860px;
+        padding: 96px 28px;
+        margin: 0 auto;
+      }
+      .back {
+        display: inline-block;
+        color: rgba(255,255,255,0.72);
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 28px;
+      }
+      .back:hover { color: rgba(255,255,255,0.95); }
+
+      .article h1 {
+        margin: 0 0 14px 0;
+        font-size: clamp(32px, 4vw, 48px);
+        letter-spacing: -0.02em;
+      }
+      .meta {
+        margin: 0 0 34px 0;
+        color: rgba(255,255,255,0.55);
+        font-size: 13px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .dot { opacity: 0.7; }
+
+      .content :global(h2) { margin-top: 36px; }
+      .content :global(p)  { color: rgba(255,255,255,0.82); line-height: 1.75; }
+      .content :global(a)  { color: rgba(255,255,255,0.92); }
+      .content :global(code) { color: rgba(255,255,255,0.9); }
+    </style>
+  </body>
+</html>

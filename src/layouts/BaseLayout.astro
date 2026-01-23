@@ -1,0 +1,61 @@
+---
+const { title = "D3Capital" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+
+    <style>
+      :root {
+        --bg: radial-gradient(
+          1200px 600px at 20% 10%,
+          #1a1f3a 0%,
+          #07080f 60%,
+          #000 100%
+        );
+        --text-main: #f2f4f8;
+        --text-sub: #9aa4b2;
+        --accent: #7aa2ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text-main);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI",
+          Roboto, sans-serif;
+      }
+
+      main {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 0 8vw;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
