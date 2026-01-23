@@ -8,16 +8,27 @@ const tagline = "Independent Research on Risk, Capital, and Market Structure";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <title>{title}</title>
-
     <meta name="description" content={tagline} />
     <link rel="canonical" href="https://d3capital.org/" />
   </head>
 
   <body>
-    <main>
-      <h1>{tagline}</h1>
+    <main style="
+      max-width: 960px;
+      margin: 120px auto;
+      padding: 0 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont;
+    ">
+      <h1 style="font-size: 32px; font-weight: 600;">
+        {tagline}
+      </h1>
+
+      <div style="margin-top: 32px;">
+        <a href="/notes" style="text-decoration: none; font-size: 16px;">
+          → Research
+        </a>
+      </div>
     </main>
   </body>
 </html>
