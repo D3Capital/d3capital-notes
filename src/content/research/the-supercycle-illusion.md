@@ -1,7 +1,7 @@
 ---
 title: "The Supercycle Illusion"
 subtitle: "Why Supercycle Is Not a Short-Term Pricing Framework for Copper"
-date: 2026-01-23
+date: 2026-01-24
 author: D3Capital
 tags: [Copper, Commodities, Supercycle, Market Structure]
 draft: false
