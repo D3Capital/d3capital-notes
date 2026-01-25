@@ -19,8 +19,6 @@ const posts = (await getCollection("research"))
       <a class="back" href="/">← Back</a>
 
       <h1>Research</h1>
-      <p class="sub">Independent notes on risk, capital flows, and market structure.</p>
-
       {posts.length === 0 ? (
         <p class="empty">No public notes yet.</p>
       ) : (
